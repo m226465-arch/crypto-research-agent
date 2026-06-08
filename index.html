@@ -3,199 +3,470 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crypto Research Agent</title>
+    <title>Crypto Research Agent — AI-Powered Crypto Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #0d1117;
-            --surface: #161b22;
-            --border: #30363d;
-            --text: #e6edf3;
-            --text-muted: #8b949e;
-            --accent: #58a6ff;
-            --accent-hover: #79c0ff;
-            --green: #3fb950;
-            --orange: #d29922;
-            --red: #f85149;
-            --purple: #bc8cff;
-        }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1100px;
+        /* Animated background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(ellipse, rgba(99,102,241,0.15) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: fixed;
+            bottom: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(ellipse, rgba(16,185,129,0.08) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        nav .inner {
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #fff; }
+
+        .btn-gh {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-gh:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.2);
         }
 
         /* Hero */
         .hero {
-            padding: 80px 0 60px;
+            padding: 160px 32px 80px;
             text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
         .hero-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(99,102,241,0.3);
+            background: rgba(99,102,241,0.1);
+            color: #a5b4fc;
             font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 32px;
+        }
+
+        .hero-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        h1 {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -2px;
             margin-bottom: 24px;
         }
 
-        .hero h1 {
-            font-size: 48px;
-            font-weight: 700;
-            margin-bottom: 16px;
-            background: linear-gradient(135deg, var(--accent), var(--purple));
+        h1 .gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a78bfa 25%, #10b981 50%, #34d399 75%, #6366f1 100%);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            animation: gradient 6s linear infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
         }
 
         .hero p {
             font-size: 18px;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto 32px;
+            color: rgba(255,255,255,0.5);
+            max-width: 560px;
+            margin: 0 auto 48px;
+            line-height: 1.7;
         }
 
-        .hero-buttons {
+        .hero-btns {
             display: flex;
             gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
         }
 
-        .btn {
+        .btn-primary {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 12px 24px;
-            border-radius: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 0 30px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px rgba(99,102,241,0.4);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
             font-size: 15px;
             font-weight: 600;
             text-decoration: none;
             transition: all 0.2s;
         }
 
-        .btn-primary {
-            background: var(--accent);
-            color: var(--bg);
+        .btn-outline:hover {
+            border-color: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.05);
         }
 
-        .btn-primary:hover {
-            background: var(--accent-hover);
-            transform: translateY(-1px);
+        /* Terminal demo */
+        .demo {
+            max-width: 700px;
+            margin: 60px auto 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.02);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
         }
 
-        .btn-secondary {
-            background: var(--surface);
-            color: var(--text);
-            border: 1px solid var(--border);
+        .demo-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
-        .btn-secondary:hover {
-            border-color: var(--accent);
-            color: var(--accent);
+        .demo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .demo-dot:nth-child(1) { background: #ff5f57; }
+        .demo-dot:nth-child(2) { background: #febc2e; }
+        .demo-dot:nth-child(3) { background: #28c840; }
+
+        .demo-title {
+            margin-left: 8px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .demo-body {
+            padding: 20px;
+            font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .demo-body .prompt { color: #10b981; }
+        .demo-body .cmd { color: #fff; }
+        .demo-body .flag { color: #f59e0b; }
+        .demo-body .arg { color: #a78bfa; }
+        .demo-body .out { color: rgba(255,255,255,0.4); }
+        .demo-body .highlight { color: #6366f1; }
+        .demo-body .success { color: #10b981; }
+
+        /* Stats */
+        .stats {
+            max-width: 800px;
+            margin: 80px auto;
+            padding: 0 32px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .stat {
+            padding: 32px;
+            text-align: center;
+            background: #000;
+        }
+
+        .stat-num {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 4px;
+            font-weight: 500;
         }
 
         /* Features */
         .features {
-            padding: 60px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 32px;
         }
 
-        .features h2 {
+        .section-label {
             text-align: center;
-            font-size: 32px;
-            margin-bottom: 48px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 40px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 60px;
         }
 
         .feature-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
         }
 
         .feature-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px;
-            transition: all 0.2s;
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            transition: all 0.3s;
         }
 
         .feature-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-2px);
+            border-color: rgba(99,102,241,0.3);
+            background: rgba(99,102,241,0.05);
+            transform: translateY(-4px);
         }
 
         .feature-icon {
-            font-size: 32px;
-            margin-bottom: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
         }
 
+        .feature-card:nth-child(1) .feature-icon { background: rgba(99,102,241,0.15); }
+        .feature-card:nth-child(2) .feature-icon { background: rgba(16,185,129,0.15); }
+        .feature-card:nth-child(3) .feature-icon { background: rgba(245,158,11,0.15); }
+        .feature-card:nth-child(4) .feature-icon { background: rgba(236,72,153,0.15); }
+        .feature-card:nth-child(5) .feature-icon { background: rgba(139,92,246,0.15); }
+        .feature-card:nth-child(6) .feature-icon { background: rgba(20,184,166,0.15); }
+
         .feature-card h3 {
-            font-size: 18px;
+            font-size: 16px;
+            font-weight: 600;
             margin-bottom: 8px;
         }
 
         .feature-card p {
-            color: var(--text-muted);
             font-size: 14px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.6;
         }
 
-        /* Architecture */
-        .architecture {
-            padding: 60px 0;
+        /* Data sources */
+        .sources {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 80px 32px;
             text-align: center;
         }
 
-        .architecture h2 {
-            font-size: 32px;
-            margin-bottom: 32px;
+        .source-logos {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-top: 40px;
         }
 
-        .arch-diagram {
-            background: var(--surface);
-            border: 1px solid var(--border);
+        .source-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 24px;
             border-radius: 12px;
-            padding: 32px;
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            font-size: 14px;
-            line-height: 1.4;
-            color: var(--text-muted);
-            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            min-width: 120px;
+            transition: all 0.2s;
+        }
+
+        .source-item:hover {
+            border-color: rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .source-icon {
+            font-size: 28px;
+        }
+
+        .source-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .source-type {
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Install */
+        .install {
             max-width: 700px;
             margin: 0 auto;
-            text-align: left;
+            padding: 80px 32px;
         }
 
-        /* Quick Start */
-        .quickstart {
-            padding: 60px 0;
-        }
-
-        .quickstart h2 {
-            text-align: center;
-            font-size: 32px;
-            margin-bottom: 32px;
-        }
-
-        .code-block {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
+        .install .code-block {
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.02);
             overflow: hidden;
-            max-width: 700px;
-            margin: 0 auto 24px;
+            margin-bottom: 16px;
         }
 
         .code-header {
@@ -204,9 +475,7 @@
             gap: 8px;
             padding: 12px 16px;
             background: rgba(255,255,255,0.03);
-            border-bottom: 1px solid var(--border);
-            font-size: 13px;
-            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
 
         .code-header .dot {
@@ -215,141 +484,186 @@
             border-radius: 50%;
         }
 
-        .code-header .dot:nth-child(1) { background: var(--red); }
-        .code-header .dot:nth-child(2) { background: var(--orange); }
-        .code-header .dot:nth-child(3) { background: var(--green); }
+        .code-header .dot:nth-child(1) { background: #ff5f57; }
+        .code-header .dot:nth-child(2) { background: #febc2e; }
+        .code-header .dot:nth-child(3) { background: #28c840; }
 
-        .code-content {
+        .code-header span {
+            margin-left: 8px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .code-body {
             padding: 16px;
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            font-size: 14px;
-            line-height: 1.6;
+            font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.8;
             overflow-x: auto;
         }
 
-        .code-content .comment { color: var(--text-muted); }
-        .code-content .cmd { color: var(--green); }
-        .code-content .flag { color: var(--orange); }
-        .code-content .string { color: var(--accent); }
+        .code-body .comment { color: rgba(255,255,255,0.25); }
+        .code-body .cmd { color: #10b981; }
+        .code-body .flag { color: #f59e0b; }
+        .code-body .str { color: #a78bfa; }
+        .code-body .kw { color: #6366f1; }
+        .code-body .fn { color: #34d399; }
+        .code-body .op { color: rgba(255,255,255,0.5); }
 
-        /* Stats */
-        .stats {
-            padding: 40px 0;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .stat {
+        /* CTA */
+        .cta {
             text-align: center;
-            padding: 20px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
+            padding: 80px 32px;
+            margin: 0 auto;
+            max-width: 600px;
         }
 
-        .stat-value {
-            font-size: 32px;
+        .cta h2 {
+            font-size: 36px;
             font-weight: 700;
-            color: var(--accent);
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
         }
 
-        .stat-label {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 4px;
+        .cta p {
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 32px;
         }
 
         /* Footer */
-        .footer {
-            padding: 40px 0;
+        footer {
             text-align: center;
-            border-top: 1px solid var(--border);
-            margin-top: 40px;
+            padding: 32px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.3);
+            font-size: 13px;
         }
 
-        .footer p {
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .footer a {
-            color: var(--accent);
+        footer a {
+            color: rgba(255,255,255,0.5);
             text-decoration: none;
         }
 
-        .footer a:hover {
-            text-decoration: underline;
-        }
+        footer a:hover { color: #fff; }
 
-        @media (max-width: 640px) {
-            .hero h1 { font-size: 32px; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 768px) {
+            h1 { font-size: 40px; letter-spacing: -1px; }
+            .hero { padding: 120px 20px 60px; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .source-logos { gap: 12px; }
+            .source-item { min-width: 100px; padding: 14px; }
+            .nav-links { display: none; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="wrapper">
+        <!-- Nav -->
+        <nav>
+            <div class="inner">
+                <div class="logo">
+                    <div class="logo-icon">🔍</div>
+                    <span>Crypto Research Agent</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#install">Install</a>
+                    <a href="https://github.com/m226465-arch/crypto-research-agent" class="btn-gh">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                        GitHub
+                    </a>
+                </div>
+            </div>
+        </nav>
+
         <!-- Hero -->
         <section class="hero">
-            <span class="hero-badge">v0.1.0 · MIT License</span>
-            <h1>🔍 Crypto Research Agent</h1>
-            <p>Autonomous AI agent that performs deep research on crypto projects — scanning whitepapers, analyzing on-chain metrics, reviewing audit reports, and delivering structured investment-grade analysis.</p>
-            <div class="hero-buttons">
-                <a href="https://github.com/m226465-arch/crypto-research-agent" class="btn btn-primary">
-                    ⭐ View on GitHub
+            <div class="hero-badge">
+                <span class="pulse"></span>
+                Open Source · v0.1.0 · MIT License
+            </div>
+            <h1>AI-Powered<br><span class="gradient">Crypto Research</span></h1>
+            <p>Autonomous agent that scans whitepapers, analyzes on-chain metrics, reviews audits, and delivers structured investment-grade reports — in seconds.</p>
+            <div class="hero-btns">
+                <a href="https://github.com/m226465-arch/crypto-research-agent" class="btn-primary">
+                    ⭐ Star on GitHub
                 </a>
-                <a href="#quickstart" class="btn btn-secondary">
-                    🚀 Quick Start
+                <a href="#install" class="btn-outline">
+                    Get Started →
                 </a>
+            </div>
+
+            <!-- Terminal demo -->
+            <div class="demo">
+                <div class="demo-bar">
+                    <div class="demo-dot"></div>
+                    <div class="demo-dot"></div>
+                    <div class="demo-dot"></div>
+                    <span class="demo-title">Terminal</span>
+                </div>
+                <div class="demo-body">
+                    <div><span class="prompt">$</span> <span class="cmd">crypto-research</span> research <span class="arg">"Ethereum"</span></div>
+                    <br>
+                    <div><span class="out">🔍 Researching: Ethereum</span></div>
+                    <div><span class="out">📡 Collecting data from 6 sources...</span></div>
+                    <div><span class="out">🧠 Analyzing with GPT-4o...</span></div>
+                    <br>
+                    <div><span class="success">✅ Report generated</span></div>
+                    <br>
+                    <div><span class="highlight">Executive Summary:</span></div>
+                    <div><span class="out">Ethereum remains the dominant smart contract platform with</span></div>
+                    <div><span class="out">$45.2B TVL, 1,200+ dApps, and the largest developer ecosystem.</span></div>
+                    <br>
+                    <div><span class="highlight">Risk Score:</span> <span class="success">2.1/10 (Low)</span></div>
+                    <div><span class="highlight">Confidence:</span> <span class="success">9/10</span></div>
+                </div>
             </div>
         </section>
 
         <!-- Stats -->
         <section class="stats">
-            <div class="stats-grid">
-                <div class="stat">
-                    <div class="stat-value">6</div>
-                    <div class="stat-label">Data Sources</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">7</div>
-                    <div class="stat-label">Risk Dimensions</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">22</div>
-                    <div class="stat-label">Tests Passing</div>
-                </div>
-                <div class="stat">
-                    <div class="stat-value">3</div>
-                    <div class="stat-label">Output Formats</div>
-                </div>
+            <div class="stat">
+                <div class="stat-num">6</div>
+                <div class="stat-label">Data Sources</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">7</div>
+                <div class="stat-label">Risk Dimensions</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">22</div>
+                <div class="stat-label">Tests Passing</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">3</div>
+                <div class="stat-label">Output Formats</div>
             </div>
         </section>
 
         <!-- Features -->
-        <section class="features">
-            <h2>Features</h2>
+        <section class="features" id="features">
+            <div class="section-label">Features</div>
+            <div class="section-title">Everything you need for<br>crypto research</div>
             <div class="feature-grid">
                 <div class="feature-card">
                     <div class="feature-icon">📊</div>
                     <h3>Multi-Source Data</h3>
-                    <p>CoinGecko, DeFiLlama, Etherscan, CryptoPanic, Dune Analytics, and web scraping — all in parallel.</p>
+                    <p>CoinGecko, DeFiLlama, Etherscan, CryptoPanic, Dune Analytics — all fetched in parallel with timeout handling.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">🧠</div>
                     <h3>LLM-Powered Analysis</h3>
-                    <p>Risk scoring, tokenomics review, technical analysis, and social sentiment using GPT-4 or Claude.</p>
+                    <p>Risk scoring, tokenomics review, technical analysis, and social sentiment using GPT-4o or Claude.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">⚡</div>
                     <h3>Quantitative Risk Model</h3>
-                    <p>7-dimension risk assessment: smart contract, liquidity, team, tokenomics, regulatory, market, centralization.</p>
+                    <p>7-dimension assessment: smart contract, liquidity, team, tokenomics, regulatory, market, centralization.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">💾</div>
@@ -359,7 +673,7 @@
                 <div class="feature-card">
                     <div class="feature-icon">📋</div>
                     <h3>Structured Reports</h3>
-                    <p>Markdown reports, JSON exports, and Rich terminal dashboards with charts and tables.</p>
+                    <p>Markdown reports, JSON exports, and Rich terminal dashboards. Save and compare across sessions.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">🔧</div>
@@ -369,100 +683,122 @@
             </div>
         </section>
 
-        <!-- Architecture -->
-        <section class="architecture">
-            <h2>Architecture</h2>
-            <div class="arch-diagram">
-<pre style="color: var(--text);">
-┌─────────────────────────────────────────────┐
-│           Research Agent (LangChain)        │
-├─────────────┬───────────────┬───────────────┤
-│  Data Layer │ Analysis Layer│ Output Layer  │
-│             │               │               │
-│ • CoinGecko │ • Risk Score  │ • Markdown    │
-│ • DeFiLlama │ • Tokenomics  │ • JSON        │
-│ • Etherscan │ • Technical   │ • Terminal    │
-│ • CryptoPan │ • Sentiment   │ • Comparison  │
-│ • Dune      │ • Team        │               │
-│ • Web       │               │               │
-└─────────────┴───────────────┴───────────────┘
-         │
-    ┌────┴────┐
-    │ ChromaDB│ (persistent memory)
-    └─────────┘
-</pre>
+        <!-- Data Sources -->
+        <section class="sources">
+            <div class="section-label">Data Sources</div>
+            <div class="section-title">6 sources, one agent</div>
+            <div class="source-logos">
+                <div class="source-item">
+                    <span class="source-icon">🦎</span>
+                    <span class="source-name">CoinGecko</span>
+                    <span class="source-type">Market Data</span>
+                </div>
+                <div class="source-item">
+                    <span class="source-icon">🦙</span>
+                    <span class="source-name">DeFiLlama</span>
+                    <span class="source-type">TVL & DeFi</span>
+                </div>
+                <div class="source-item">
+                    <span class="source-icon">⟠</span>
+                    <span class="source-name">Etherscan</span>
+                    <span class="source-type">On-Chain</span>
+                </div>
+                <div class="source-item">
+                    <span class="source-icon">📰</span>
+                    <span class="source-name">CryptoPanic</span>
+                    <span class="source-type">News & Sentiment</span>
+                </div>
+                <div class="source-item">
+                    <span class="source-icon">📈</span>
+                    <span class="source-name">Dune</span>
+                    <span class="source-type">Analytics</span>
+                </div>
+                <div class="source-item">
+                    <span class="source-icon">🌐</span>
+                    <span class="source-name">Web</span>
+                    <span class="source-type">Whitepapers</span>
+                </div>
             </div>
         </section>
 
-        <!-- Quick Start -->
-        <section class="quickstart" id="quickstart">
-            <h2>Quick Start</h2>
+        <!-- Install -->
+        <section class="install" id="install">
+            <div class="section-label">Quick Start</div>
+            <div class="section-title">Up and running in 30 seconds</div>
 
             <div class="code-block">
                 <div class="code-header">
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
                     <span>Install</span>
                 </div>
-                <div class="code-content">
-<span class="comment"># Clone and install</span>
-<span class="cmd">git clone</span> <span class="string">https://github.com/m226465-arch/crypto-research-agent.git</span>
+                <div class="code-body">
+<span class="comment"># Clone the repo</span>
+<span class="cmd">git clone</span> <span class="str">https://github.com/m226465-arch/crypto-research-agent.git</span>
 <span class="cmd">cd</span> crypto-research-agent
+
+<span class="comment"># Install</span>
 <span class="cmd">pip install</span> <span class="flag">-e</span> .
 
-<span class="comment"># Set API key</span>
-<span class="cmd">export</span> OPENAI_API_KEY=<span class="string">"sk-..."</span>
+<span class="comment"># Set your API key</span>
+<span class="cmd">export</span> OPENAI_API_KEY=<span class="str">"sk-..."</span>
                 </div>
             </div>
 
             <div class="code-block">
                 <div class="code-header">
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span>Usage</span>
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                    <span>Research</span>
                 </div>
-                <div class="code-content">
+                <div class="code-body">
 <span class="comment"># Research a project</span>
-<span class="cmd">crypto-research</span> research <span class="string">"Ethereum"</span>
+<span class="cmd">crypto-research</span> research <span class="str">"Ethereum"</span>
 
-<span class="comment"># Research with focus areas</span>
-<span class="cmd">crypto-research</span> research <span class="string">"AAVE"</span> <span class="flag">--focus</span> defi,risk
+<span class="comment"># Focus on specific areas</span>
+<span class="cmd">crypto-research</span> research <span class="str">"AAVE"</span> <span class="flag">--focus</span> <span class="str">defi,risk</span>
 
 <span class="comment"># Compare projects</span>
-<span class="cmd">crypto-research</span> compare <span class="string">"Uniswap,SushiSwap,PancakeSwap"</span>
+<span class="cmd">crypto-research</span> compare <span class="str">"Uniswap,SushiSwap,PancakeSwap"</span>
 
-<span class="comment"># Save report</span>
-<span class="cmd">crypto-research</span> research <span class="string">"Bitcoin"</span> <span class="flag">--save</span>
+<span class="comment"># Save report to file</span>
+<span class="cmd">crypto-research</span> research <span class="str">"Bitcoin"</span> <span class="flag">--save</span>
                 </div>
             </div>
 
             <div class="code-block">
                 <div class="code-header">
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
                     <span>Python API</span>
                 </div>
-                <div class="code-content">
-<span class="cmd">import</span> asyncio
-<span class="cmd">from</span> crypto_research.agent <span class="cmd">import</span> ResearchAgent
+                <div class="code-body">
+<span class="kw">import</span> asyncio
+<span class="kw">from</span> crypto_research.agent <span class="kw">import</span> ResearchAgent
 
-<span class="cmd">async def</span> <span class="flag">main</span>():
+<span class="kw">async def</span> <span class="fn">main</span>():
     agent = ResearchAgent()
-    result = <span class="cmd">await</span> agent.research(<span class="string">"Aave"</span>, focus=[<span class="string">"defi"</span>, <span class="string">"risk"</span>])
-    print(result[<span class="string">"formatted"</span>])
+    result = <span class="kw">await</span> agent.research(
+        <span class="str">"Aave"</span>,
+        focus=[<span class="str">"defi"</span>, <span class="str">"risk"</span>]
+    )
+    <span class="fn">print</span>(result[<span class="str">"formatted"</span>])
 
-asyncio.run(main())
+asyncio.<span class="fn">run</span>(<span class="fn">main</span>())
                 </div>
             </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta">
+            <h2>Start researching smarter</h2>
+            <p>Open source. No API keys required for basic research. GPT-4 or Claude for deep analysis.</p>
+            <a href="https://github.com/m226465-arch/crypto-research-agent" class="btn-primary">
+                ⭐ Star on GitHub
+            </a>
         </section>
 
         <!-- Footer -->
-        <section class="footer">
-            <p>Built by <a href="https://github.com/m226465-arch">m226465-arch</a> · MIT License · <a href="https://github.com/m226465-arch/crypto-research-agent">GitHub</a></p>
-        </section>
+        <footer>
+            <p>Built by <a href="https://github.com/m226465-arch">m226465-arch</a> · MIT License · <a href="https://github.com/m226465-arch/crypto-research-agent">View Source</a></p>
+        </footer>
     </div>
 </body>
 </html>
