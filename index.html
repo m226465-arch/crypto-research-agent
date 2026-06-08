@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Research Agent</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --green: #3fb950;
+            --orange: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Features */
+        .features {
+            padding: 60px 0;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 48px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Architecture */
+        .architecture {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .architecture h2 {
+            font-size: 32px;
+            margin-bottom: 32px;
+        }
+
+        .arch-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            overflow-x: auto;
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        /* Quick Start */
+        .quickstart {
+            padding: 60px 0;
+        }
+
+        .quickstart h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 32px;
+        }
+
+        .code-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 700px;
+            margin: 0 auto 24px;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .code-header .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-header .dot:nth-child(1) { background: var(--red); }
+        .code-header .dot:nth-child(2) { background: var(--orange); }
+        .code-header .dot:nth-child(3) { background: var(--green); }
+
+        .code-content {
+            padding: 16px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .code-content .comment { color: var(--text-muted); }
+        .code-content .cmd { color: var(--green); }
+        .code-content .flag { color: var(--orange); }
+        .code-content .string { color: var(--accent); }
+
+        /* Stats */
+        .stats {
+            padding: 40px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 32px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero -->
+        <section class="hero">
+            <span class="hero-badge">v0.1.0 · MIT License</span>
+            <h1>🔍 Crypto Research Agent</h1>
+            <p>Autonomous AI agent that performs deep research on crypto projects — scanning whitepapers, analyzing on-chain metrics, reviewing audit reports, and delivering structured investment-grade analysis.</p>
+            <div class="hero-buttons">
+                <a href="https://github.com/m226465-arch/crypto-research-agent" class="btn btn-primary">
+                    ⭐ View on GitHub
+                </a>
+                <a href="#quickstart" class="btn btn-secondary">
+                    🚀 Quick Start
+                </a>
+            </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="stats">
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Data Sources</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">7</div>
+                    <div class="stat-label">Risk Dimensions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">22</div>
+                    <div class="stat-label">Tests Passing</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Output Formats</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Multi-Source Data</h3>
+                    <p>CoinGecko, DeFiLlama, Etherscan, CryptoPanic, Dune Analytics, and web scraping — all in parallel.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>LLM-Powered Analysis</h3>
+                    <p>Risk scoring, tokenomics review, technical analysis, and social sentiment using GPT-4 or Claude.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Quantitative Risk Model</h3>
+                    <p>7-dimension risk assessment: smart contract, liquidity, team, tokenomics, regulatory, market, centralization.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Persistent Memory</h3>
+                    <p>ChromaDB vector storage for research history, semantic search, and project comparison over time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Structured Reports</h3>
+                    <p>Markdown reports, JSON exports, and Rich terminal dashboards with charts and tables.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <h3>CLI & Python API</h3>
+                    <p>Use from terminal with <code>crypto-research</code> CLI or import as a Python library in your own scripts.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture -->
+        <section class="architecture">
+            <h2>Architecture</h2>
+            <div class="arch-diagram">
+<pre style="color: var(--text);">
+┌─────────────────────────────────────────────┐
+│           Research Agent (LangChain)        │
+├─────────────┬───────────────┬───────────────┤
+│  Data Layer │ Analysis Layer│ Output Layer  │
+│             │               │               │
+│ • CoinGecko │ • Risk Score  │ • Markdown    │
+│ • DeFiLlama │ • Tokenomics  │ • JSON        │
+│ • Etherscan │ • Technical   │ • Terminal    │
+│ • CryptoPan │ • Sentiment   │ • Comparison  │
+│ • Dune      │ • Team        │               │
+│ • Web       │               │               │
+└─────────────┴───────────────┴───────────────┘
+         │
+    ┌────┴────┐
+    │ ChromaDB│ (persistent memory)
+    └─────────┘
+</pre>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section class="quickstart" id="quickstart">
+            <h2>Quick Start</h2>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span>Install</span>
+                </div>
+                <div class="code-content">
+<span class="comment"># Clone and install</span>
+<span class="cmd">git clone</span> <span class="string">https://github.com/m226465-arch/crypto-research-agent.git</span>
+<span class="cmd">cd</span> crypto-research-agent
+<span class="cmd">pip install</span> <span class="flag">-e</span> .
+
+<span class="comment"># Set API key</span>
+<span class="cmd">export</span> OPENAI_API_KEY=<span class="string">"sk-..."</span>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span>Usage</span>
+                </div>
+                <div class="code-content">
+<span class="comment"># Research a project</span>
+<span class="cmd">crypto-research</span> research <span class="string">"Ethereum"</span>
+
+<span class="comment"># Research with focus areas</span>
+<span class="cmd">crypto-research</span> research <span class="string">"AAVE"</span> <span class="flag">--focus</span> defi,risk
+
+<span class="comment"># Compare projects</span>
+<span class="cmd">crypto-research</span> compare <span class="string">"Uniswap,SushiSwap,PancakeSwap"</span>
+
+<span class="comment"># Save report</span>
+<span class="cmd">crypto-research</span> research <span class="string">"Bitcoin"</span> <span class="flag">--save</span>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span>Python API</span>
+                </div>
+                <div class="code-content">
+<span class="cmd">import</span> asyncio
+<span class="cmd">from</span> crypto_research.agent <span class="cmd">import</span> ResearchAgent
+
+<span class="cmd">async def</span> <span class="flag">main</span>():
+    agent = ResearchAgent()
+    result = <span class="cmd">await</span> agent.research(<span class="string">"Aave"</span>, focus=[<span class="string">"defi"</span>, <span class="string">"risk"</span>])
+    print(result[<span class="string">"formatted"</span>])
+
+asyncio.run(main())
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <section class="footer">
+            <p>Built by <a href="https://github.com/m226465-arch">m226465-arch</a> · MIT License · <a href="https://github.com/m226465-arch/crypto-research-agent">GitHub</a></p>
+        </section>
+    </div>
+</body>
+</html>
