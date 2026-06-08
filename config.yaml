@@ -1,0 +1,44 @@
+# Crypto Research Agent — Configuration
+# Copy to config.yaml and customize
+
+llm:
+  provider: openai        # openai, anthropic, openrouter
+  model: gpt-4o           # gpt-4o, claude-sonnet-4-20250514, etc.
+  temperature: 0.1        # lower = more deterministic
+  max_tokens: 4000
+
+data_sources:
+  coingecko:
+    enabled: true
+    # api_key: ${COINGECKO_API_KEY}  # optional, free tier works
+    rate_limit: 10
+  defillama:
+    enabled: true
+    rate_limit: 30
+  etherscan:
+    enabled: false
+    # api_key: ${ETHERSCAN_API_KEY}
+    rate_limit: 5
+  cryptopanic:
+    enabled: false
+    # api_key: ${CRYPTOPANIC_API_KEY}
+    rate_limit: 10
+
+analysis:
+  risk_model: conservative  # conservative, balanced, aggressive
+  min_confidence: 0.7
+  max_tokens: 4000
+  include_social: true
+  include_onchain: true
+  include_audits: true
+
+output:
+  default_format: markdown
+  save_path: ./reports
+  include_charts: false
+
+memory:
+  enabled: true
+  backend: chromadb         # chromadb, sqlite
+  path: ./memory
+  collection: crypto_research
